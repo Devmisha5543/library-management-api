@@ -1,13 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
-
 const app = express();
-app.use(express.json()); // required to parse JSON request bodies
-
-// =========================
-// 1. Schemas & Models
-// =========================
-
+app.use(express.json()); 
 const bookSchema = new mongoose.Schema({
   title: {
     type: String,
@@ -67,31 +61,19 @@ const memberSchema = new mongoose.Schema({
 
 const Book = mongoose.model("Book", bookSchema);
 const Member = mongoose.model("Member", memberSchema);
-
-// =========================
-// 2. Book CRUD Routes
-// =========================
-
-// CREATE a book
 app.post("/books", async (req, res) => {
   const book = await Book.create(req.body);
   res.status(201).json(book);
 });
-
-// READ all books
 app.get("/books", async (req, res) => {
   const books = await Book.find();
   res.json(books);
 });
-
-// READ one book by ID
 app.get("/books/:id", async (req, res) => {
   const book = await Book.findById(req.params.id);
   if (!book) return res.status(404).json({ error: "Book not found" });
   res.json(book);
 });
-
-// UPDATE a book by ID
 app.put("/books/:id", async (req, res) => {
   const book = await Book.findByIdAndUpdate(
     req.params.id,
@@ -101,38 +83,24 @@ app.put("/books/:id", async (req, res) => {
   if (!book) return res.status(404).json({ error: "Book not found" });
   res.json(book);
 });
-
-// DELETE a book by ID
 app.delete("/books/:id", async (req, res) => {
   const book = await Book.findByIdAndDelete(req.params.id);
   if (!book) return res.status(404).json({ error: "Book not found" });
   res.json({ message: "Book deleted" });
 });
-
-// =========================
-// 3. Member CRUD Routes
-// =========================
-
-// CREATE a member
 app.post("/members", async (req, res) => {
   const member = await Member.create(req.body);
   res.status(201).json(member);
 });
-
-// READ all members
 app.get("/members", async (req, res) => {
   const members = await Member.find();
   res.json(members);
 });
-
-// READ one member by ID
 app.get("/members/:id", async (req, res) => {
   const member = await Member.findById(req.params.id);
   if (!member) return res.status(404).json({ error: "Member not found" });
   res.json(member);
 });
-
-// UPDATE a member by ID
 app.put("/members/:id", async (req, res) => {
   const member = await Member.findByIdAndUpdate(
     req.params.id,
@@ -142,18 +110,11 @@ app.put("/members/:id", async (req, res) => {
   if (!member) return res.status(404).json({ error: "Member not found" });
   res.json(member);
 });
-
-// DELETE a member by ID
 app.delete("/members/:id", async (req, res) => {
   const member = await Member.findByIdAndDelete(req.params.id);
   if (!member) return res.status(404).json({ error: "Member not found" });
   res.json({ message: "Member deleted" });
 });
-
-// =========================
-// 4. Error-Handling Middleware
-// =========================
-
 app.use((err, req, res, next) => {
   let status = err.status || 500;
   const badRequestErrors = ["ValidationError", "CastError"];
@@ -161,8 +122,6 @@ app.use((err, req, res, next) => {
   if (badRequestErrors.includes(err.name)) {
     status = 400;
   }
-
-  // MongoDB duplicate-key error (ISBN or email already exists)
   if (err.code === 11000) {
     status = 409;
     const field = Object.keys(err.keyPattern || {})[0] || "field";
@@ -173,11 +132,6 @@ app.use((err, req, res, next) => {
 
   res.status(status).json({ error: err.message });
 });
-
-// =========================
-// 5. Connect & Start Server
-// =========================
-
 async function start() {
   try {
     const uri =
